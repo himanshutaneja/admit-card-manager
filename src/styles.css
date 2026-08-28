@@ -1,0 +1,218 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f3f5f7;
+  color: #1d2733;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 18px 22px 28px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.app-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.app-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.app-header h3,
+.panel h4 {
+  margin: 0;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #d9e0e7;
+  padding: 18px;
+}
+
+.full-width,
+.toolbar {
+  width: 100%;
+}
+
+.toolbar {
+  margin-bottom: 14px;
+}
+
+.student-search-form {
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.student-grid-filters {
+  display: grid;
+  grid-template-columns: 130px 90px 160px 120px 150px 150px 220px 130px 110px max-content;
+  gap: 8px;
+  align-items: start;
+  margin-bottom: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(180px, 1fr));
+  column-gap: 14px;
+}
+
+.select-field {
+  min-width: 180px;
+}
+
+.subject-form {
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.subject-grid-filters {
+  margin-bottom: 10px;
+}
+
+.section-actions {
+  margin-bottom: 24px;
+}
+
+.generate-panel {
+  display: grid;
+  gap: 18px;
+}
+
+.asset-note {
+  display: block;
+  margin-top: 10px;
+}
+
+.student-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "admission photo"
+    "roll photo"
+    "name dob"
+    "father mother"
+    "address mobile"
+    "class section";
+  column-gap: 16px;
+  align-items: start;
+}
+
+.student-form .ant-form-item {
+  margin-bottom: 12px;
+}
+
+.student-field-admission {
+  grid-area: admission;
+}
+
+.student-field-roll {
+  grid-area: roll;
+}
+
+.student-field-name {
+  grid-area: name;
+}
+
+.student-field-dob {
+  grid-area: dob;
+}
+
+.student-field-father {
+  grid-area: father;
+}
+
+.student-field-mother {
+  grid-area: mother;
+}
+
+.student-field-address {
+  grid-area: address;
+}
+
+.student-field-mobile {
+  grid-area: mobile;
+}
+
+.student-field-class {
+  grid-area: class;
+}
+
+.student-field-section {
+  grid-area: section;
+}
+
+.student-photo-editor {
+  grid-area: photo;
+  justify-self: center;
+  position: relative;
+  margin: 2px 0 12px;
+}
+
+.student-photo-editor .ant-avatar {
+  background: #eef2f6;
+  border: 1px solid #cfd8e3;
+}
+
+.student-photo-editor .ant-upload {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+}
+
+.student-photo-camera {
+  box-shadow: 0 4px 12px rgb(29 39 51 / 24%);
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    padding: 12px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ant-form-inline .ant-form-item {
+    margin-bottom: 8px;
+  }
+
+  .student-grid-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .student-form-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "photo"
+      "admission"
+      "roll"
+      "name"
+      "dob"
+      "father"
+      "mother"
+      "address"
+      "mobile"
+      "class"
+      "section";
+  }
+}
