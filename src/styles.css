@@ -80,6 +80,10 @@ body {
   min-width: 180px;
 }
 
+.student-print-select {
+  min-width: 320px;
+}
+
 .subject-form {
   gap: 8px;
   margin-bottom: 14px;

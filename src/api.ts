@@ -47,5 +47,5 @@ export const api = {
   subjects: () => request<Subject[]>("/api/subjects"),
   addSubject: (data: Omit<Subject, "id">) => request<Subject[]>("/api/subjects", { method: "POST", body: JSON.stringify(data) }),
   deleteSubjects: (ids: number[]) => request<Subject[]>("/api/subjects", { method: "DELETE", body: JSON.stringify({ ids }) }),
-  generateClassCards: (className: string) => request<GenerateResult>("/api/admit-cards/generate", { method: "POST", body: JSON.stringify({ className }) })
+  generateClassCards: (className: string, studentId?: string) => request<GenerateResult>("/api/admit-cards/generate", { method: "POST", body: JSON.stringify({ className, studentId }) })
 };

@@ -58,6 +58,7 @@ export default function AdmitCardManager() {
   const [studentGridFilters, setStudentGridFilters] = useState<StudentGridFilters>(emptyStudentGridFilters);
   const [subjectFilterClass, setSubjectFilterClass] = useState("");
   const [generateClass, setGenerateClass] = useState("");
+  const [generateStudentId, setGenerateStudentId] = useState("");
 
   const headerExamText = [
     String(settings?.exam_title ?? "").trim(),
@@ -65,6 +66,14 @@ export default function AdmitCardManager() {
   ].filter(Boolean).join(" ") || "Examination";
   const headerLogoUrl = settings?.logo ? `/api/settings/assets/logo?v=${encodeURIComponent(settings.logo)}` : "";
   const classOptions = useMemo(() => classes.map((item) => ({ label: item.name, value: item.name })), [classes]);
+  const generateClassStudents = useMemo(() => students.filter((student) => student.class_name === generateClass), [students, generateClass]);
+  const generateStudentOptions = useMemo(() => [
+    { label: "All students", value: "" },
+    ...generateClassStudents.map((student) => ({
+      label: [student.name, student.roll_no ? `Roll ${student.roll_no}` : "", student.admission_no ? `Adm ${student.admission_no}` : ""].filter(Boolean).join(" - "),
+      value: String(student.id)
+    }))
+  ], [generateClassStudents]);
   const filteredSubjects = useMemo(() => (
     subjectFilterClass ? subjects.filter((subject) => subject.class_name === subjectFilterClass) : subjects
   ), [subjects, subjectFilterClass]);
@@ -158,6 +167,12 @@ export default function AdmitCardManager() {
   }, [classes, generateClass]);
 
   useEffect(() => {
+    if (generateStudentId && !generateClassStudents.some((student) => String(student.id) === generateStudentId)) {
+      setGenerateStudentId("");
+    }
+  }, [generateClassStudents, generateStudentId]);
+
+  useEffect(() => {
     const contextIds = new Set(visibleStudents.map((student) => student.id));
     setSelectedStudentIds((current) => current.filter((id) => contextIds.has(Number(id))));
   }, [visibleStudents]);
@@ -197,7 +212,7 @@ export default function AdmitCardManager() {
   async function generatePrintFiles() {
     setLoading(true);
     try {
-      const result = await api.generateClassCards(generateClass);
+      const result = await api.generateClassCards(generateClass, generateStudentId);
       modal.success({
         title: "Print file generated",
         content: (
@@ -397,6 +412,16 @@ export default function AdmitCardManager() {
   }
 
   async function addSubject(values: SubjectFormValues) {
+    const className = String(values.class_name ?? "").trim();
+    const subjectName = String(values.subject ?? "").trim();
+    const alreadyAdded = subjects.some((subject) => (
+      subject.class_name.trim().toLowerCase() === className.toLowerCase()
+      && subject.subject.trim().toLowerCase() === subjectName.toLowerCase()
+    ));
+    if (alreadyAdded) {
+      message.warning(`${subjectName} has already been added for Class ${className}.`);
+      return;
+    }
     const next = await run(() => api.addSubject(subjectToPayload(values)), "Subject added.");
     if (next) {
       setSubjects(next);
@@ -496,8 +521,14 @@ export default function AdmitCardManager() {
               <GenerateTab
                 classOptions={classOptions}
                 generateClass={generateClass}
+                generateStudentId={generateStudentId}
+                studentOptions={generateStudentOptions}
                 loading={loading}
-                onGenerateClassChange={setGenerateClass}
+                onGenerateClassChange={(className) => {
+                  setGenerateClass(className);
+                  setGenerateStudentId("");
+                }}
+                onGenerateStudentChange={setGenerateStudentId}
                 onGeneratePrintFiles={() => void generatePrintFiles()}
               />
             )
