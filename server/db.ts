@@ -197,12 +197,34 @@ export function getClasses() {
   return getClassNames().map((name) => ({ name, sections: getSectionNames(name) }));
 }
 
+function dateSortValue(value: string | undefined): number {
+  const text = String(value ?? "").trim();
+  if (!text) return Number.NEGATIVE_INFINITY;
+
+  const dmy = text.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (dmy) {
+    return Date.UTC(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1])).valueOf();
+  }
+
+  const ymd = text.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (ymd) {
+    return Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3])).valueOf();
+  }
+
+  const parsed = new Date(text);
+  return Number.isNaN(parsed.getTime()) ? Number.NEGATIVE_INFINITY : parsed.getTime();
+}
+
 export function listStudents(): Student[] {
   return db.prepare("SELECT * FROM students ORDER BY class_name,section,CAST(roll_no AS INTEGER),roll_no,name").all() as unknown as Student[];
 }
 
 export function listSubjects(): Subject[] {
-  return db.prepare("SELECT * FROM subjects ORDER BY class_name,exam_date,id").all() as unknown as Subject[];
+  return (db.prepare("SELECT * FROM subjects").all() as unknown as Subject[]).sort((a, b) => {
+    const classCompare = a.class_name.localeCompare(b.class_name, undefined, { sensitivity: "base" });
+    if (classCompare !== 0) return classCompare;
+    return dateSortValue(a.exam_date) - dateSortValue(b.exam_date) || a.id - b.id;
+  });
 }
 
 export function getClassStudents(className: string): Student[] {
@@ -210,5 +232,7 @@ export function getClassStudents(className: string): Student[] {
 }
 
 export function getClassSubjects(className: string): Subject[] {
-  return db.prepare("SELECT * FROM subjects WHERE class_name=? ORDER BY exam_date,id").all(className) as unknown as Subject[];
+  return (db.prepare("SELECT * FROM subjects WHERE class_name=?").all(className) as unknown as Subject[]).sort((a, b) => {
+    return dateSortValue(a.exam_date) - dateSortValue(b.exam_date) || a.id - b.id;
+  });
 }

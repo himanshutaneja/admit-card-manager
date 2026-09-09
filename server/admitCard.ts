@@ -39,6 +39,24 @@ function parseDateParts(value: string) {
   return undefined;
 }
 
+function dateSortValue(value: string | undefined): number {
+  const text = String(value ?? "").trim();
+  if (!text) return Number.NEGATIVE_INFINITY;
+
+  const dmy = text.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (dmy) {
+    return Date.UTC(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1])).valueOf();
+  }
+
+  const ymd = text.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (ymd) {
+    return Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3])).valueOf();
+  }
+
+  const parsed = new Date(text);
+  return Number.isNaN(parsed.getTime()) ? Number.NEGATIVE_INFINITY : parsed.getTime();
+}
+
 function formatCardDate(value: string, includeWeekday = false) {
   const parts = parseDateParts(value);
   if (!parts) return formatDateText(value);
@@ -59,7 +77,7 @@ export function cardHtml(student: Student, settings: Settings, subjects: Subject
   const photo = dataUri(student.photo, PHOTO_DIR);
   const classSubjects = subjects
     .filter((x) => x.class_name.trim().toLowerCase() === student.class_name.trim().toLowerCase())
-    .sort((a, b) => formatDateText(a.exam_date).localeCompare(formatDateText(b.exam_date)));
+    .sort((a, b) => dateSortValue(a.exam_date) - dateSortValue(b.exam_date) || a.id - b.id);
   const subjectRows = classSubjects
     .map((x, index) => `<tr><td>${index + 1}</td><td>${esc(formatCardDate(x.exam_date, true))}</td><td>${esc(x.exam_time)}</td><td>${esc(x.subject)}</td><td></td></tr>`)
     .join("") || "<tr><td colspan='5'>Subject schedule not entered for this class.</td></tr>";
